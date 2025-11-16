@@ -15,10 +15,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrevInst, LPSTR lpCmdLine,
 #else
 int main(void) {
 #endif
-  webview_t w = webview_create(0, NULL);
+  webview_t w = webview_create(1, NULL);
   webview_set_title(w, "Basic Example");
   webview_set_size(w, 480, 320, WEBVIEW_HINT_NONE);
-  webview_set_html(w, "Thanks for using webview!");
+  webview_navigate(w, "https://self-signed.badssl.com");
+//  webview_navigate(w, "https://google.com");
+//  webview_navigate(w, "https://localhost:8444/");
   webview_run(w);
   webview_destroy(w);
   return 0;

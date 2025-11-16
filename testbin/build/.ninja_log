@@ -1,0 +1,9 @@
+# ninja log v7
+1	589	1763275947361857932	CMakeFiles/example.dir/main.cc.o	a8b5edc493803be0
+590	627	1763275947950986000	bin/example	33d4694b1c44ab72
+1	693	1763275947362063266	_deps/webview-build/core/CMakeFiles/webview_core_static.dir/src/webview.cc.o	e31dc8b625c75b45
+1	697	1763275947361534015	_deps/webview-build/core/CMakeFiles/webview_core_shared.dir/src/webview.cc.o	30ec274b1b67872a
+693	723	1763275948053617714	lib/libwebview.a	bf8c1cb92e50275d
+697	728	1763275948057744348	lib/libwebview.0.12.0.dylib	ca50edbf4cbbb0b1
+728	734	1763275948088930580	lib/libwebview.0.12.dylib	54c7a59f3b100b81
+728	734	1763275948088930580	lib/libwebview.dylib	54c7a59f3b100b81

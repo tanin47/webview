@@ -48,10 +48,14 @@
 #include "NSSize.hh"
 #include "NSString.hh"
 #include "NSURL.hh"
+#include "NSURLAuthenticationChallenge.hh"
+#include "NSURLCredential.hh"
+#include "NSURLProtectionSpace.hh"
 #include "NSURLRequest.hh"
 #include "NSValue.hh"
 #include "NSView.hh"
 #include "NSWindow.hh"
+#include "NSError.hh"
 // IWYU pragma: end_exports
 
 #endif // defined(WEBVIEW_PLATFORM_DARWIN) && defined(WEBVIEW_COCOA)

@@ -7,7 +7,7 @@ endmacro()
 
 macro(webview_find_dependencies)
     if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-        list(APPEND WEBVIEW_DEPENDENCIES "-framework WebKit" dl)
+        list(APPEND WEBVIEW_DEPENDENCIES "-framework WebKit -framework Security" dl)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
         if(WEBVIEW_USE_BUILTIN_MSWEBVIEW2)
             find_package(MSWebView2 QUIET)

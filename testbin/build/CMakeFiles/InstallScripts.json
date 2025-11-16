@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/tanin/projects/webview/testbin/build/cmake_install.cmake",
+		"/Users/tanin/projects/webview/testbin/build/_deps/webview-build/cmake_install.cmake",
+		"/Users/tanin/projects/webview/testbin/build/_deps/webview-build/compatibility/cmake_install.cmake",
+		"/Users/tanin/projects/webview/testbin/build/_deps/webview-build/core/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

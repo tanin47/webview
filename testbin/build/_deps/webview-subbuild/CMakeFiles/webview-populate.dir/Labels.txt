@@ -1,0 +1,14 @@
+# Target labels
+ webview-populate
+# Source files and their labels
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/CMakeFiles/webview-populate
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/CMakeFiles/webview-populate.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/CMakeFiles/webview-populate-complete.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-build.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-configure.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-download.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-install.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-mkdir.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-patch.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-test.rule
+/Users/tanin/projects/webview/testbin/build/_deps/webview-subbuild/webview-populate-prefix/src/webview-populate-stamp/webview-populate-update.rule

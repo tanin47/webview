@@ -55,6 +55,7 @@
 #include <memory>
 #include <string>
 
+#include <Security/Security.h>
 #include <objc/objc-runtime.h>
 
 namespace webview {
@@ -107,6 +108,10 @@ public:
         if (auto ui_delegate{WKWebView_get_UIDelegate(m_webview)}) {
           WKWebView_set_UIDelegate(m_webview, nullptr);
           objc::release(ui_delegate);
+        }
+        if (auto nav_delegate{WKWebView_get_NavigationDelegate(m_webview)}) {
+          WKWebView_set_NavigationDelegate(m_webview, nullptr);
+          objc::release(nav_delegate);
         }
         objc::release(m_webview);
         m_webview = nullptr;
@@ -366,6 +371,123 @@ private:
     }
     return objc::Class_new(cls);
   }
+
+  void notify_navigation_event(webview_navigation_event_t type) {
+    auto nsurl{WKWebView_get_URL(m_webview)};
+    auto nsstr{NSURL_URLAsString(nsurl)};
+    auto uri = NSString_get_UTF8String(nsstr);
+//    notify_navigation_listeners(uri, type);
+  }
+
+  id create_webkit_nav_delegate() {
+    objc::autoreleasepool arp;
+    constexpr auto class_name = "WebviewWKNavigationDelegate";
+    // Avoid crash due to registering same class twice
+    auto cls = objc_lookUpClass(class_name);
+    if (!cls) {
+      cls = objc_allocateClassPair(objc::get_class("NSObject"), class_name, 0);
+      class_addProtocol(cls, objc_getProtocol("WKNavigationDelegate"));
+      class_addMethod(cls,
+                      objc::selector("webView:didStartProvisionalNavigation:"),
+                      (IMP)(+[](id self, SEL, id, id) {
+                        auto w = get_associated_webview(self);
+                        w->notify_navigation_event(WEBVIEW_LOAD_STARTED);
+  fprintf(stdout, "Navigation event: WEBVIEW_LOAD_STARTED\n");
+
+                      }),
+                      "v@:@");
+      class_addMethod(
+          cls,
+          objc::selector(
+              "webView:didReceiveServerRedirectForProvisionalNavigation:"),
+          (IMP)(+[](id self, SEL, id, id) {
+            auto w = get_associated_webview(self);
+            w->notify_navigation_event(WEBVIEW_LOAD_REDIRECTED);
+            fprintf(stdout, "Navigation event: WEBVIEW_LOAD_REDIRECTED\n");
+          }),
+          "v@:@");
+         class_addMethod(cls, objc::selector("webView:decidePolicyForNavigationResponse:decisionHandler:"),
+                      (IMP)(+[](id self, SEL, id, id response, id decisionHandler) {
+                        fprintf(stdout, "Navigation event: DECIDE POLICY\n");
+
+                        auto sig{NSMethodSignature_signatureWithObjCTypes("v@?q")};
+                        auto invocation{NSInvocation_invocationWithMethodSignature(sig)};
+                        NSInvocation_set_target(invocation, decisionHandler);
+                        NSInteger policy = 1;
+                        NSInvocation_setArgument(invocation, &policy, 1);
+                        NSInvocation_invoke(invocation);
+                      }),
+                      "v@:@@@");
+          class_addMethod(cls, objc::selector("webView:didReceiveAuthenticationChallenge:completionHandler:"),
+                      (IMP)(+[](id self, SEL, id, id challenge, id completionHandler) {
+                        fprintf(stdout, "Navigation event: RECEIVE\n");
+
+                        auto sig{NSMethodSignature_signatureWithObjCTypes("v@?q@")};
+                        auto invocation{NSInvocation_invocationWithMethodSignature(sig)};
+                        NSInvocation_set_target(invocation, completionHandler);
+                        NSInteger policy = 0;
+                        NSInvocation_setArgument(invocation, &policy, 1);
+
+                        auto protectionSpace = NSURLAuthenticationChallenge_protectionSpace(challenge);
+                        fprintf(stdout, "ProtectionSpace: %p\n", protectionSpace);
+                        auto protectionSpaceType = class_getName(object_getClass(protectionSpace));
+                        fprintf(stdout, "protectionSpaceType: %s\n", protectionSpaceType);
+                        auto authenticationMethod = NSString_get_UTF8String(NSURLProtectionSpace_authenticationMethod(protectionSpace));
+                        fprintf(stdout, "authenticationMethod: %s\n", authenticationMethod);
+                        auto host = NSString_get_UTF8String(NSURLProtectionSpace_host(protectionSpace));
+                        fprintf(stdout, "host: %s\n", host);
+                        auto protocol = NSString_get_UTF8String(NSURLProtectionSpace_protocol(protectionSpace));
+                        fprintf(stdout, "protocol: %s\n", protocol);
+                        auto realm = NSString_get_UTF8String(NSURLProtectionSpace_realm(protectionSpace));
+                        fprintf(stdout, "realm: %s\n", realm);
+                        SecTrustRef serverTrust = (SecTrustRef) NSURLProtectionSpace_serverTrust(protectionSpace);
+                        fprintf(stdout, "serverTrust: %p\n", serverTrust);
+
+                        SecTrustResultType trustResult;
+                        SecTrustGetTrustResult(serverTrust, &trustResult);
+                        fprintf(stdout, "trustResult: %d\n", trustResult);
+
+                        auto exceptions = SecTrustCopyExceptions((SecTrustRef)serverTrust);
+                        SecTrustSetExceptions((SecTrustRef)serverTrust, exceptions);
+
+                        SecTrustResultType exceptionsTrustResult;
+                        SecTrustGetTrustResult(serverTrust, &exceptionsTrustResult);
+                        fprintf(stdout, "exceptionsTrustResult: %d\n", exceptionsTrustResult);
+
+                        auto previousFailureCount = NSURLAuthenticationChallenge_previousFailureCount(challenge);
+                        fprintf(stdout, "previousFailureCount: %d\n", previousFailureCount);
+
+                        auto error = NSURLAuthenticationChallenge_error(challenge);
+                        auto errorDesc = NSString_get_UTF8String(NSError_localizedDescription(error));
+                        fprintf(stdout, "errorDesc: %s\n", errorDesc);
+
+                        auto credential = NSURLCredential_credentialForTrust((id)serverTrust);
+//                        auto credential = NSURLAuthenticationChallenge_proposedCredential(challenge);
+                        fprintf(stdout, "credential: %p\n", credential);
+                        NSInvocation_setArgument(invocation, &credential, 2);
+                        NSInvocation_invoke(invocation);
+                      }),
+                      "v@:@@@");
+      class_addMethod(cls, objc::selector("webView:didCommitNavigation:"),
+                      (IMP)(+[](id self, SEL, id, id) {
+                        auto w = get_associated_webview(self);
+                        w->notify_navigation_event(WEBVIEW_LOAD_COMMITTED);
+                        fprintf(stdout, "Navigation event: WEBVIEW_LOAD_COMMITTED\n");
+                      }),
+                      "v@:@");
+      class_addMethod(cls, objc::selector("webView:didFinishNavigation:"),
+                      (IMP)(+[](id self, SEL, id, id) {
+                        auto w = get_associated_webview(self);
+                        w->notify_navigation_event(WEBVIEW_LOAD_FINISHED);
+                        fprintf(stdout, "Navigation event: WEBVIEW_LOAD_FINISHED\n");
+                      }),
+                      "v@:@");
+      objc_registerClassPair(cls);
+    }
+    auto instance{objc::Class_new(cls)};
+    set_associated_webview(instance, this);
+    return instance;
+  }
   static id create_window_delegate() {
     objc::autoreleasepool arp;
     constexpr auto class_name = "WebviewNSWindowDelegate";
@@ -482,8 +604,12 @@ private:
 #endif
 
     auto ui_delegate = create_webkit_ui_delegate();
+    auto nav_delegate = create_webkit_nav_delegate();
     m_webview =
         objc::retain(WKWebView_withFrame(CGRectMake(0, 0, 0, 0), config));
+    fprintf(stdout, "HELLOTANIN1\n");
+    fprintf(stderr, "HELLOTANIN2\n");
+
     // Autoresizing mask is needed to prevent the Web Inspector pane from
     // pushing the main web view out of bounds
     auto autoresizing_mask{static_cast<NSAutoresizingMaskOptions>(
@@ -492,6 +618,8 @@ private:
     NSView_set_autoresizingMask(m_webview, autoresizing_mask);
     set_associated_webview(ui_delegate, this);
     WKWebView_set_UIDelegate(m_webview, ui_delegate);
+    WKWebView_set_NavigationDelegate(m_webview, nav_delegate);
+
 
     if (debug) {
       // Explicitly make WKWebView inspectable via Safari on OS versions that
