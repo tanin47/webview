@@ -21,10 +21,6 @@ if(WEBVIEW_BUILD)
 
     add_subdirectory(core)
 
-    if(WEBVIEW_BUILD_EXAMPLES)
-        add_subdirectory(examples)
-    endif()
-
     if(WEBVIEW_BUILD_DOCS)
         add_subdirectory(docs)
     endif()
