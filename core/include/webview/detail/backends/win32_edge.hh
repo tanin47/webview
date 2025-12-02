@@ -89,7 +89,8 @@ class webview2_com_handler
     : public ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler,
       public ICoreWebView2CreateCoreWebView2ControllerCompletedHandler,
       public ICoreWebView2WebMessageReceivedEventHandler,
-      public ICoreWebView2PermissionRequestedEventHandler {
+      public ICoreWebView2PermissionRequestedEventHandler,
+      public ICoreWebView2ServerCertificateErrorDetectedEventHandler {
   using webview2_com_handler_cb_t =
       std::function<void(ICoreWebView2Controller *, ICoreWebView2 *webview)>;
 
@@ -131,7 +132,9 @@ public:
     if (cast_if_equal_iid(this, riid, controller_completed, ppv) ||
         cast_if_equal_iid(this, riid, environment_completed, ppv) ||
         cast_if_equal_iid(this, riid, message_received, ppv) ||
-        cast_if_equal_iid(this, riid, permission_requested, ppv)) {
+        cast_if_equal_iid(this, riid, permission_requested, ppv) ||
+        cast_if_equal_iid(this, riid, server_certificate_error_detected, ppv)
+    ) {
       return S_OK;
     }
 
@@ -162,11 +165,12 @@ public:
       return S_OK;
     }
 
-    ICoreWebView2 *webview;
+    ICoreWebView2_14 *webview;
     ::EventRegistrationToken token;
-    controller->get_CoreWebView2(&webview);
+    controller->get_CoreWebView2((ICoreWebView2**)&webview);
     webview->add_WebMessageReceived(this, &token);
     webview->add_PermissionRequested(this, &token);
+    webview->add_ServerCertificateErrorDetected(this, &token);
 
     m_cb(controller, webview);
     return S_OK;
@@ -181,6 +185,12 @@ public:
     }
 
     CoTaskMemFree(message);
+    return S_OK;
+  }
+  HRESULT STDMETHODCALLTYPE
+  Invoke(ICoreWebView2 * /*sender*/,
+         ICoreWebView2ServerCertificateErrorDetectedEventArgs *args) {
+    args->put_Action(COREWEBVIEW2_SERVER_CERTIFICATE_ERROR_ACTION_ALWAYS_ALLOW);
     return S_OK;
   }
   HRESULT STDMETHODCALLTYPE

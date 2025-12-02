@@ -107,6 +107,11 @@ static constexpr IID IID_ICoreWebView2PermissionRequestedEventHandler{
     0xC72A,
     0x4DF3,
     {0x91, 0xD7, 0xD0, 0x97, 0xFB, 0xEC, 0x6B, 0xFD}};
+static constexpr IID IID_ICoreWebView2ServerCertificateErrorDetectedEventHandler{
+    0x969B3A26,
+    0xD85E,
+    0x4795,
+    {0x81,0x99,0xFE,0xF5,0x73,0x44,0xDA,0x22}};
 static constexpr IID IID_ICoreWebView2WebMessageReceivedEventHandler{
     0x57213F19,
     0x00E6,
@@ -375,6 +380,10 @@ static constexpr auto message_received =
 static constexpr auto permission_requested =
     cast_info_t<ICoreWebView2PermissionRequestedEventHandler>{
         IID_ICoreWebView2PermissionRequestedEventHandler};
+
+static constexpr auto server_certificate_error_detected =
+    cast_info_t<ICoreWebView2ServerCertificateErrorDetectedEventHandler>{
+        IID_ICoreWebView2ServerCertificateErrorDetectedEventHandler};
 
 static constexpr auto add_script_to_execute_on_document_created_completed =
     cast_info_t<
